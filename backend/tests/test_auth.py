@@ -21,6 +21,11 @@ def test_secret_box_roundtrip_and_context_binding():
     assert box.decrypt(blob, "google:user1") == "refresh-token"
     with pytest.raises(Exception):
         box.decrypt(blob, "google:user2")
+    # hosting platforms often generate non-base64 secrets: accepted if long enough, rejected if short
+    long_box = SecretBox("x" * 10 + "render-generated-secret-value-123")
+    assert long_box.decrypt(long_box.encrypt("v", "c"), "c") == "v"
+    with pytest.raises(ValueError):
+        SecretBox("short")
 
 
 def test_setup_then_status_and_me(owner):

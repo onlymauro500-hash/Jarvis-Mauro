@@ -16,11 +16,11 @@ Legend: ✅ done & tested · 🟡 partly done (what exists is tested) · ⏳ not
 | 10 | Briefing & notifications | 🟡 | In-app notifications done. Web Push, briefing not started. |
 | 11 | Research agent | ⏳ | |
 | 12 | Security review | ⏳ | Security tests exist for auth/CSRF/isolation; full review pending. |
-| 13 | Production deploy | ⏳ | Needs hosting approval (paid). Nothing is deployed. |
+| 13 | Production deploy | 🟡 | Free trial path ready: Dockerfile (tested locally in production mode) + Render Blueprint with embedded workers ("modo prueba"). Not deployed yet (owner creates the Render account). Real always-on hosting still needs approval (paid). |
 
 ## Test inventory (all passing, 2026-12-02)
-- Backend: 44 pytest tests (auth, CSRF, throttling, isolation, tasks, reminders, settings, queue concurrency, retries, recovery, cancel, schedules, cron incl. DST).
-- Frontend: 8 Vitest tests + strict TypeScript.
+- Backend: 45 pytest tests (incl. embedded-worker demo mode) (auth, CSRF, throttling, isolation, tasks, reminders, settings, queue concurrency, retries, recovery, cancel, schedules, cron incl. DST).
+- Frontend: 9 Vitest tests + strict TypeScript.
 - E2E: Chromium against API + worker + scheduler + PostgreSQL (setup → quick add → reminder delivered by worker → job history → deep link → PWA assets).
 
 ## Blockers / decisions pending

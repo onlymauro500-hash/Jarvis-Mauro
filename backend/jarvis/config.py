@@ -16,6 +16,9 @@ class Config:
     setup_token: str | None = None
     session_days: int = 30
     cookie_secure: bool = False
+    # Demo mode for free hosting: worker + scheduler run as threads inside the API process.
+    # Jobs still persist in PostgreSQL; while the host sleeps they wait and run late on wake-up.
+    embedded_workers: bool = False
     frontend_dist: str = field(
         default_factory=lambda: os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
     )
@@ -34,6 +37,7 @@ class Config:
             setup_token=os.environ.get("JARVIS_SETUP_TOKEN") or None,
             session_days=int(os.environ.get("JARVIS_SESSION_DAYS", "30")),
             cookie_secure=os.environ.get("JARVIS_COOKIE_SECURE", "1" if env == "production" else "0") == "1",
+            embedded_workers=os.environ.get("JARVIS_EMBEDDED_WORKERS", "0") == "1",
             **({"frontend_dist": os.environ["JARVIS_FRONTEND_DIST"]} if "JARVIS_FRONTEND_DIST" in os.environ else {}),
         )
         if cfg.is_production:

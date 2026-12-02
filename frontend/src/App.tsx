@@ -51,6 +51,12 @@ export function App() {
       <div className="backdrop" aria-hidden />
       <Sidebar active={section} onNavigate={navigate} />
       <main className="content" key={section}>
+        {status.mode === "demo" && (
+          <p className="demo-banner" role="note">
+            Modo prueba (alojamiento gratuito): el servidor se duerme si nadie lo usa y tarda ~1 minuto en despertar.
+            Los recordatorios no se pierden, pero pueden llegar con retraso.
+          </p>
+        )}
         {section === "home" && <Home user={user} onNavigate={navigate} />}
         {section === "tasks" && <Tasks user={user} />}
         {section === "history" && <History user={user} />}

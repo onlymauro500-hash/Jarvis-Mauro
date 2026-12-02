@@ -44,6 +44,12 @@ describe("App", () => {
     await waitFor(() => expect(screen.getByText(/Google Calendar aún no está conectado/)).toBeTruthy());
   });
 
+  it("shows the demo-mode notice on free hosting", async () => {
+    mockFetch({ "/auth/status": { setup_required: false, setup_token_required: false, user, mode: "demo" }, "/dashboard": dashboard });
+    render(<App />);
+    expect(await screen.findByText(/Modo prueba/)).toBeTruthy();
+  });
+
   it("reports a backend outage instead of a blank screen", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("network"); }));
     render(<App />);

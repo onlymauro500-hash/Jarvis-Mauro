@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from jarvis import db
+from jarvis import db, scheduler, worker
 from jarvis.api import routes_auth, routes_misc, routes_tasks
 from jarvis.config import Config
 
@@ -22,7 +24,25 @@ def create_app(cfg: Config | None = None, *, run_migrations: bool = True) -> Fas
     cfg = cfg or Config.from_env()
     if run_migrations:
         db.migrate(cfg.database_url)
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        stop = threading.Event()
+        threads: list[threading.Thread] = []
+        if cfg.embedded_workers:
+            threads = [
+                threading.Thread(target=scheduler.loop, args=(cfg.database_url, stop), name="jarvis-scheduler", daemon=True),
+                threading.Thread(target=worker.loop, args=(cfg.database_url, worker.default_worker_id() + ":embedded", stop),
+                                 name="jarvis-worker", daemon=True),
+            ]
+            for t in threads:
+                t.start()
+        yield
+        stop.set()
+        for t in threads:
+            t.join(timeout=10)
+
     app = FastAPI(
+        lifespan=lifespan,
         title="JARVIS Core",
         version="0.1.0",
         docs_url=None if cfg.is_production else "/api/docs",

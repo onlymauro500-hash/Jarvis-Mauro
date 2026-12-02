@@ -69,6 +69,18 @@ def tick(database_url: str) -> dict:
     return {"recovered": recovered, "reminders": reminders, "schedules": schedules}
 
 
+def loop(database_url: str, stop: threading.Event, tick_s: float = TICK_S) -> None:
+    log.info("scheduler started (tick %ss)", tick_s)
+    while not stop.is_set():
+        try:
+            stats = tick(database_url)
+            if any(stats.values()):
+                log.info("tick %s", stats)
+        except Exception:  # noqa: BLE001
+            log.exception("scheduler tick failed")
+        stop.wait(tick_s)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     cfg = Config.from_env()
@@ -76,15 +88,7 @@ def main() -> None:
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
-    log.info("scheduler started (tick %ss)", TICK_S)
-    while not stop.is_set():
-        try:
-            stats = tick(cfg.database_url)
-            if any(stats.values()):
-                log.info("tick %s", stats)
-        except Exception:  # noqa: BLE001
-            log.exception("scheduler tick failed")
-        stop.wait(TICK_S)
+    loop(cfg.database_url, stop)
 
 
 if __name__ == "__main__":

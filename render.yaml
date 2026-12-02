@@ -1,0 +1,29 @@
+# Render Blueprint — FREE TRIAL deployment ("modo prueba").
+# Free web services sleep after inactivity, so the worker and scheduler run inside the web
+# process (JARVIS_EMBEDDED_WORKERS=1). Jobs persist in PostgreSQL and run late after a wake-up.
+# Render's free PostgreSQL expires after a limited period (see Render's docs) — trial data only.
+services:
+  - type: web
+    name: jarvis
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: JARVIS_ENV
+        value: production
+      - key: JARVIS_EMBEDDED_WORKERS
+        value: "1"
+      - key: JARVIS_DATABASE_URL
+        fromDatabase:
+          name: jarvis-db
+          property: connectionString
+      - key: JARVIS_MASTER_KEY
+        generateValue: true
+      - key: JARVIS_SETUP_TOKEN
+        generateValue: true
+
+databases:
+  - name: jarvis-db
+    plan: free
+    databaseName: jarvis
+    user: jarvis

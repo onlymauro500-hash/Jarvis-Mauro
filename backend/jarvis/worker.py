@@ -47,19 +47,13 @@ def run_one(database_url: str, worker_id: str) -> bool:
         return True
 
 
-def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
-    cfg = Config.from_env()
-    db.migrate(cfg.database_url)
-    worker_id = f"{socket.gethostname()}:{os.getpid()}"
-    stop = threading.Event()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(sig, lambda *_: stop.set())
+def loop(database_url: str, worker_id: str, stop: threading.Event) -> None:
+    """Process jobs until `stop` is set, backing off while the queue is empty."""
     log.info("worker %s started (job types: %s)", worker_id, ", ".join(HANDLERS))
     idle = 0.5
     while not stop.is_set():
         try:
-            if run_one(cfg.database_url, worker_id):
+            if run_one(database_url, worker_id):
                 idle = 0.5
                 continue
         except Exception:  # noqa: BLE001 - DB down etc.: back off, never crash-loop
@@ -67,6 +61,20 @@ def main() -> None:
         stop.wait(idle)
         idle = min(idle * 2, 5.0)
     log.info("worker %s stopped", worker_id)
+
+
+def default_worker_id() -> str:
+    return f"{socket.gethostname()}:{os.getpid()}:{threading.get_ident()}"
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    cfg = Config.from_env()
+    db.migrate(cfg.database_url)
+    stop = threading.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stop.set())
+    loop(cfg.database_url, default_worker_id(), stop)
 
 
 if __name__ == "__main__":

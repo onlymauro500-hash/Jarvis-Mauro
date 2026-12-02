@@ -224,3 +224,27 @@ def test_cron_sunday_as_7_and_dom_or_dow():
 def test_cron_rejects_invalid(bad):
     with pytest.raises(CronError):
         Cron.parse(bad)
+
+
+def test_embedded_workers_deliver_reminders_inside_api_process(cfg, conn):
+    """Demo mode (free hosting): scheduler + worker threads run inside the API and stop cleanly."""
+    import time
+    from dataclasses import replace
+    from fastapi.testclient import TestClient
+    from jarvis.api.app import create_app
+    from conftest import PASSWORD
+
+    app = create_app(replace(cfg, embedded_workers=True), run_migrations=False)
+    with TestClient(app) as c:  # runs lifespan startup/shutdown
+        assert c.get("/api/v1/auth/status").json()["mode"] == "demo"
+        c.post("/api/v1/auth/setup", json={"email": "d@example.com", "display_name": "D", "password": PASSWORD})
+        h = {"x-csrf-token": c.cookies.get("jarvis_csrf")}
+        past = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+        c.post("/api/v1/reminders", json={"text": "demo", "remind_at": past}, headers=h)
+        for _ in range(100):
+            if c.get("/api/v1/notifications").json():
+                break
+            time.sleep(0.2)
+        assert [n["title"] for n in c.get("/api/v1/notifications").json()] == ["demo"]
+    threads = [t.name for t in threading.enumerate()]
+    assert "jarvis-worker" not in threads and "jarvis-scheduler" not in threads

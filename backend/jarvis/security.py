@@ -48,10 +48,16 @@ def token_hash(token: str) -> bytes:
 class SecretBox:
     """Encrypts third-party credentials (e.g. OAuth refresh tokens) before they reach the DB."""
 
-    def __init__(self, key_b64: str):
-        key = base64.b64decode(key_b64)
+    def __init__(self, master_key: str):
+        """Accepts a base64 32-byte key, or any high-entropy string of >= 32 chars (hashed to 32 bytes)."""
+        try:
+            key = base64.b64decode(master_key, validate=True)
+        except ValueError:
+            key = b""
         if len(key) != 32:
-            raise ValueError("master key must be 32 bytes (base64-encoded)")
+            if len(master_key) < 32:
+                raise ValueError("master key too short (need a base64 32-byte key or >= 32 random characters)")
+            key = hashlib.sha256(master_key.encode()).digest()
         self._aead = AESGCM(key)
 
     @staticmethod

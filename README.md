@@ -34,3 +34,13 @@ The first visit asks you to create the owner account (only possible once).
 
 ## Tests
 `scripts/test_all.sh` — backend (pytest, real PostgreSQL), frontend (Vitest + typecheck), browser E2E (Playwright + Chromium) against the real three-process stack.
+
+## Free trial deployment (Render) — "modo prueba"
+`render.yaml` is a Render Blueprint: one free web service (Docker) + one free PostgreSQL.
+Because free web services sleep, `JARVIS_EMBEDDED_WORKERS=1` runs the worker and scheduler as threads
+inside the web process; jobs stay in PostgreSQL and run late after a wake-up (the UI shows a notice).
+Render's free database is temporary (see Render's current limits). Not the final production setup.
+
+1. Render dashboard → New → Blueprint → connect the GitHub repo `onlymauro500-hash/Jarvis-Mauro`.
+2. Apply. Render generates `JARVIS_MASTER_KEY` and `JARVIS_SETUP_TOKEN`.
+3. Open the service URL, copy `JARVIS_SETUP_TOKEN` from the service's Environment tab and create the owner account.

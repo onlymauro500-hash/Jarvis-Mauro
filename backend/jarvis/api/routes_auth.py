@@ -92,7 +92,8 @@ def status(request: Request, conn: psycopg.Connection = Depends(get_conn), cfg: 
             user = _user_out(current_user(request, conn))
         except HTTPException:
             user = None
-    return {"setup_required": not has_user, "setup_token_required": bool(cfg.setup_token), "user": user}
+    return {"setup_required": not has_user, "setup_token_required": bool(cfg.setup_token), "user": user,
+            "mode": "demo" if cfg.embedded_workers else "standard"}
 
 
 @router.post("/setup", status_code=201)

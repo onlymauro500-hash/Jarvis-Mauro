@@ -44,7 +44,7 @@ export const api = {
 
 // ---- types mirrored from the backend ----
 export interface User { id: string; email: string; display_name: string; timezone: string; locale: string }
-export interface AuthStatus { setup_required: boolean; setup_token_required: boolean; user: User | null }
+export interface AuthStatus { setup_required: boolean; setup_token_required: boolean; user: User | null; mode?: "demo" | "standard" }
 export interface Task {
   id: number; title: string; notes: string; status: "open" | "done" | "cancelled"; priority: number;
   category: string; due_at: string | null; completed_at: string | null; created_at: string;
