@@ -24,5 +24,5 @@ Legend: ✅ done & tested · 🟡 partly done (what exists is tested) · ⏳ not
 - E2E: Chromium against API + worker + scheduler + PostgreSQL (setup → quick add → reminder delivered by worker → job history → deep link → PWA assets).
 
 ## Blockers / decisions pending
-- GitHub: this session cannot create repositories (HTTP 403). Owner must create the private repo `jarvis`; until then the code lives only in this cloud container.
+- GitHub: code lives in the private repo `onlymauro500-hash/jarvis-mauro` (working branch `claude/amazing-brahmagupta-d43w61`; `main` not created yet).
 - AI provider key, voice provider key, Google OAuth client, hosting: each needs owner approval.
